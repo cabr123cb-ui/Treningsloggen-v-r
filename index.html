@@ -29,17 +29,14 @@ input:focus,textarea:focus,select:focus{border-color:#ff8a75;box-shadow:0 0 0 3p
 
 /* Eir photo layout: intentional, balanced and caption-free */
 .hero{min-height:190px;padding:24px 22px;margin-bottom:14px}
-.hero h2,.hero p{position:relative;z-index:1;max-width:54%}
-.hero-art{right:0;bottom:0;width:43%;height:100%;border-radius:0 25px 25px 0;overflow:hidden;background:#d9eee6}
-.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 24%;border-radius:0 25px 25px 0}
-.photo-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 20px}
-.photo-strip figure{margin:0;height:116px;min-width:0;border-radius:17px;overflow:hidden;background:#d9eee6}
-.photo-strip img{display:block;width:100%;height:100%;object-fit:cover}
-@media(min-width:600px){.photo-strip figure{height:150px}}
+.hero h2,.hero p{position:relative;z-index:1;max-width:60%}
+.hero-art{right:12px;top:12px;bottom:12px;width:32%;height:auto;border-radius:20px;overflow:hidden;background:#d9eee6}
+.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 24%;border-radius:20px}
+
 
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="eyebrow">Hund · samarbeid · utvikling</div><div class="brand">Treningslogg <span>med Eir</span></div></div><div class="mark">🐾</div></header>
-<section class="hero"><h2>Små steg. Sterkt samarbeid.</h2><p>Et enkelt sted å samle øktene, følge utviklingen og huske det som er verdt å ta med videre.</p><div class="hero-art"><img src="./assets/eir-with-handler.jpg" alt="Eir" /></div></section><section class="photo-strip" aria-label="Eir i aktivitet"><figure><img src="./assets/eir-action.jpg" alt="Eir i aktivitet" /></figure><figure><img src="./assets/eir.jpg" alt="Eir sammen med fører" /></figure></section>
+<section class="hero"><h2>Små steg. Sterkt samarbeid.</h2><p>Et enkelt sted å samle øktene, følge utviklingen og huske det som er verdt å ta med videre.</p><div class="hero-art"><img src="./assets/eir.jpg" alt="Eir" /></div></section>
 <div id="view"></div></main>
 <nav class="tabs" aria-label="Hovedmeny"><button data-tab="home" class="active"><b>⌂</b>Oversikt</button><button data-tab="log"><b>＋</b>Ny økt</button><button data-tab="skills"><b>◎</b>Ferdigheter</button><button data-tab="notes"><b>✎</b>Notater</button><button data-tab="history"><b>◷</b>Historikk</button></nav>
 <script>
