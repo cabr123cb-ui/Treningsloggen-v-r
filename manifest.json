@@ -1,7 +1,7 @@
 {
   "id": "/Treningsloggen-v-r/",
-  "name": "Treningslogg med Eir",
-  "short_name": "Treningslogg",
+  "name": "Eirs treningslogg",
+  "short_name": "Eirs treningslogg",
   "description": "Treningslogg for Eir – LP, rallylydighet, nosework og hverdag.",
   "start_url": "/Treningsloggen-v-r/?source=pwa",
   "scope": "/Treningsloggen-v-r/",
