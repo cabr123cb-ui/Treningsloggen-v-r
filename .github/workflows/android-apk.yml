@@ -34,6 +34,7 @@ jobs:
           cp index.html manifest.json service-worker.js www/
           cp -r assets icons www/
           cp icons/eir-192.png resources/icon.png
+          python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from PIL import Image
           im=Image.open('resources/icon.png').convert('RGBA')
