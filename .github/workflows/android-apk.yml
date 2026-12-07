@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/android-apk.yml'
+      - 'scripts/make-icons.py'
+      - 'assets/eir.jpg'
 
 permissions:
   contents: write
@@ -30,16 +32,12 @@ jobs:
 
       - name: Prepare Capacitor app
         run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/make-icons.py
           mkdir -p www resources
           cp index.html manifest.json service-worker.js www/
           cp -r assets icons www/
-          cp icons/eir-192.png resources/icon.png
-          python3 -m pip install --quiet pillow
-          python3 - <<'PY'
-          from PIL import Image
-          im=Image.open('resources/icon.png').convert('RGBA')
-          im.resize((1024,1024), Image.Resampling.LANCZOS).save('resources/icon.png')
-          PY
+          cp icons/eir-512.png resources/icon.png
           cat > package.json <<'EOF'
           {"name":"treningslogg-med-eir","version":"1.0.0","private":true,"scripts":{"build":"echo static app"},"dependencies":{"@capacitor/core":"^7.4.3","@capacitor/android":"^7.4.3"},"devDependencies":{"@capacitor/cli":"^7.4.3","@capacitor/assets":"^3.0.5"}}
           EOF
@@ -66,6 +64,7 @@ jobs:
             Android-installasjon for Treningslogg med Eir.
             Installer APK-filen på Samsung/Android.
           files: android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
