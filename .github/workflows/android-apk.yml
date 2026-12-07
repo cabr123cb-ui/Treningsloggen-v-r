@@ -1,0 +1,66 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare Capacitor app
+        run: |
+          mkdir -p www resources
+          cp index.html manifest.json service-worker.js www/
+          cp -r assets icons www/
+          cp icons/eir-192.png resources/icon.png
+          python3 - <<'PY'
+          from PIL import Image
+          im=Image.open('resources/icon.png').convert('RGBA')
+          im.resize((1024,1024), Image.Resampling.LANCZOS).save('resources/icon.png')
+          PY
+          cat > package.json <<'EOF'
+          {"name":"treningslogg-med-eir","version":"1.0.0","private":true,"scripts":{"build":"echo static app"},"dependencies":{"@capacitor/core":"^7.4.3","@capacitor/android":"^7.4.3"},"devDependencies":{"@capacitor/cli":"^7.4.3","@capacitor/assets":"^3.0.5"}}
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"no.treningslogg.eir","appName":"Treningslogg med Eir","webDir":"www","bundledWebRuntime":false}
+          EOF
+          npm install
+          npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1
+          name: Treningslogg med Eir – Android
+          body: |
+            Android-installasjon for Treningslogg med Eir.
+            Installer APK-filen på Samsung/Android.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
