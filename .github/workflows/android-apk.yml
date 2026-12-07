@@ -8,6 +8,8 @@ on:
       - '.github/workflows/android-apk.yml'
       - 'scripts/make-icons.py'
       - 'assets/eir.jpg'
+      - 'index.html'
+      - 'manifest.json'
       - 'service-worker.js'
 
 permissions:
@@ -43,7 +45,7 @@ jobs:
           {"name":"treningslogg-med-eir","version":"1.0.0","private":true,"scripts":{"build":"echo static app"},"dependencies":{"@capacitor/core":"^7.4.3","@capacitor/android":"^7.4.3"},"devDependencies":{"@capacitor/cli":"^7.4.3","@capacitor/assets":"^3.0.5"}}
           EOF
           cat > capacitor.config.json <<'EOF'
-          {"appId":"no.treningslogg.eir","appName":"Treningslogg med Eir","webDir":"www","bundledWebRuntime":false}
+          {"appId":"no.treningslogg.eir","appName":"Eirs treningslogg","webDir":"www","bundledWebRuntime":false}
           EOF
           npm install
           npx cap add android
@@ -80,9 +82,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-v1
-          name: Treningslogg med Eir – Android
+          name: Eirs treningslogg – Android
           body: |
-            Android-installasjon for Treningslogg med Eir.
+            Android-installasjon for Eirs treningslogg.
             Installer APK-filen på Samsung/Android.
           files: android/app/build/outputs/apk/debug/app-debug.apk
           overwrite_files: true
