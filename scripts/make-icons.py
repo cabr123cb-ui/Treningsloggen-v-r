@@ -1,4 +1,5 @@
-from PIL import Image, ImageOps, ImageDraw
+from PIL import Image, ImageOps, ImageDraw, ImageFile
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 from pathlib import Path
 
 source = Image.open("assets/eirs-treningslogg.jpg").convert("RGB")
