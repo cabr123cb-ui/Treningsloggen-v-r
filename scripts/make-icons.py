@@ -1,14 +1,13 @@
-from PIL import Image, ImageFile
+from PIL import Image, ImageOps, ImageFile
 from pathlib import Path
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 source = Image.open("assets/eirs-treningslogg.jpg").convert("RGB")
 
-# The supplied reference is a screenshot of the chosen illustration.
-# Crop out the phone's volume/share overlays on the right, keeping the same
-# woman-and-Eir artwork and visible title. No replacement artwork is used.
-source = source.crop((0, 35, 560, 595))
-icon = source.resize((512, 512), Image.Resampling.LANCZOS)
+# The source file is a 256x256 crop of the user's chosen illustration.
+# Remove the right-side Android volume/share overlay before making the icon.
+source = source.crop((0, 0, 205, 256))
+icon = ImageOps.fit(source, (512, 512), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
 
 Path("icons").mkdir(exist_ok=True)
 icon.save("icons/eir-512.png", format="PNG", optimize=True)
