@@ -1,14 +1,17 @@
-from PIL import Image, ImageOps, ImageDraw, ImageFile
-ImageFile.LOAD_TRUNCATED_IMAGES = True
+from PIL import Image, ImageFile
 from pathlib import Path
 
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 source = Image.open("assets/eirs-treningslogg.jpg").convert("RGB")
-# Keep the real photo of the handler and Eir together; do not substitute artwork.
-photo = ImageOps.fit(source, (512, 384), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
-canvas = Image.new("RGB", (512, 512), "#f4e6e9")
-canvas.paste(photo, (0, 64))
-draw = ImageDraw.Draw(canvas)
-draw.rounded_rectangle((5, 5, 506, 506), radius=54, outline="#9acfc2", width=10)
+
+# The supplied reference is a screenshot of the chosen illustration.
+# Crop out the phone's volume/share overlays on the right, keeping the same
+# woman-and-Eir artwork and visible title. No replacement artwork is used.
+source = source.crop((0, 35, 560, 595))
+icon = source.resize((512, 512), Image.Resampling.LANCZOS)
+
 Path("icons").mkdir(exist_ok=True)
-canvas.save("icons/eir-512.png", format="PNG", optimize=True)
-canvas.resize((192, 192), Image.Resampling.LANCZOS).save("icons/eir-192.png", format="PNG", optimize=True)
+icon.save("icons/eir-512.png", format="PNG", optimize=True)
+icon.resize((192, 192), Image.Resampling.LANCZOS).save(
+    "icons/eir-192.png", format="PNG", optimize=True
+)
