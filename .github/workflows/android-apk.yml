@@ -63,6 +63,12 @@ jobs:
               for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
                   icon.save(folder / name, format="PNG", optimize=True)
           PY
+          # Remove adaptive-icon XML overrides that can keep showing the default blue icon.
+          # Android will then use the custom density-specific launcher PNGs above.
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          rm -f android/app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi/ic_launcher_round.xml
 
       - name: Build debug APK
         working-directory: android
