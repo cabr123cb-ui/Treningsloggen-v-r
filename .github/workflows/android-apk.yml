@@ -8,6 +8,7 @@ on:
       - '.github/workflows/android-apk.yml'
       - 'scripts/make-icons.py'
       - 'assets/eir.jpg'
+      - 'service-worker.js'
 
 permissions:
   contents: write
