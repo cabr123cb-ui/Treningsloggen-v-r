@@ -23,6 +23,10 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Generate app icons from the real Eir photo
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/make-icons.py
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
