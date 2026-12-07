@@ -33,4 +33,5 @@ function deleteNote(i){if(confirm('Slette dette notatet?')){notes.splice(i,1);sa
 function addSkill(a){let name=prompt('Hvilken ferdighet vil du følge med på?');if(!name)return;skills[a+'|'+name]=statuses[1];save();render()}
 function setSkill(k,s){skills[k]=s;save()}
 render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
 </script></body></html>
