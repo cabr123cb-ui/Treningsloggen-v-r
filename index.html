@@ -79,5 +79,5 @@ function deleteNote(i){if(confirm('Slette dette notatet?')){notes.splice(i,1);sa
 function addSkill(a){let name=prompt('Hvilken ferdighet vil du følge med på?');if(!name||!name.trim())return;skills[a+'|'+name.trim()]=statuses[1];save();render()}
 function removeSkill(k){if(confirm('Fjerne denne ferdigheten fra oversikten?')){delete skills[k];save();render()}}
 function setSkill(k,s){skills[k]=s;save()}
-render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=22',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 </script></body></html>
