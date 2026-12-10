@@ -1,4 +1,4 @@
-const CACHE = 'treningslogg-v20';
+const CACHE = 'treningslogg-v21';
 const BASE = '/Treningsloggen-v-r/';
 const ASSETS = [
   BASE,
@@ -32,6 +32,24 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE)) return;
+
+  // Always check the network for page navigations so installed apps
+  // cannot remain stuck on an old cached HTML version.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(BASE, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(BASE))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
