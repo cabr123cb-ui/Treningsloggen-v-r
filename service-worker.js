@@ -1,4 +1,4 @@
-const CACHE = 'treningslogg-v24';
+const CACHE = 'treningslogg-v25';
 const BASE = '/Treningsloggen-v-r/';
 const ASSETS = [
   BASE,
@@ -6,6 +6,7 @@ const ASSETS = [
   BASE + 'manifest.json',
   BASE + 'icons/eir-192.png',
   BASE + 'icons/eir-512.png',
+  BASE + 'icons/icon.svg',
   BASE + 'assets/eir.jpg'
 ];
 
