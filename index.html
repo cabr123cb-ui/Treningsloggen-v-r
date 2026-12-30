@@ -111,7 +111,7 @@ function renderBoards(v){
  <button class="btn mint" onclick="saveBoard()">Lagre bane</button>
  <button class="btn light" onclick="exportBoard()">Eksporter SVG</button>
  </div>
- <p class="board-hint">Velg et verktøy og tegn i feltet. Med «Velg/flytt» kan du flytte enkeltobjekter. Trykk på tekst for å redigere den. Bruk S Pen til å tegne; fingeren kan også brukes.</p>
+ <p class="board-hint">Tegning starter ikke automatisk. Velg «Penn» for å tegne; «Velg/flytt» lar deg flytte objekter. Trykk på tekst for å redigere den. Bruk S Pen til å tegne; fingeren kan også brukes.</p>
  <details class="rally-library"><summary>＋ Rallyskilt – alle klasser (2023-reglene)</summary>
  <div class="rally-library-tools"><input id="rallySearch" placeholder="Søk på nummer eller øvelse…" oninput="filterRallySigns()"><select id="rallyClass" onchange="filterRallySigns()"><option value="all">Alle klasser</option><option value="1">Klasse 1</option><option value="2">Klasse 2</option><option value="3">Klasse 3</option><option value="4">Elite</option></select></div>
  <div class="rally-sign-grid" id="rallySignGrid"></div>
@@ -218,5 +218,5 @@ function deleteNote(i){if(confirm('Slette dette notatet?')){notes.splice(i,1);sa
 function addSkill(a){let name=prompt('Hvilken ferdighet vil du følge med på?');if(!name||!name.trim())return;skills[a+'|'+name.trim()]=statuses[1];save();render()}
 function removeSkill(k){if(confirm('Fjerne denne ferdigheten fra oversikten?')){delete skills[k];save();render()}}
 function setSkill(k,s){skills[k]=s;save()}
-render();restoreIndexedBackup();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=32',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
+render();restoreIndexedBackup();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=33',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 </script></body></html>
