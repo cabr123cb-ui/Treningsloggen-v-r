@@ -90,7 +90,7 @@ function renderBoards(v){
  </div>
  <div class="board-actionrow">
  <button class="btn light" onclick="undoBoard()">↶ Angre</button>
- <button class="btn light" onclick="clearBoard()">Tøm tegning</button>
+ <button class="btn light" onclick="editSelectedBoardText()">Rediger tekst</button><button class="btn light" onclick="deleteSelectedBoardItem()">Slett valgt</button><button class="btn light" onclick="clearBoard()">Tøm tegning</button>
  <button class="btn mint" onclick="saveBoard()">Lagre bane</button>
  <button class="btn light" onclick="exportBoard()">Eksporter SVG</button>
  </div>
@@ -102,7 +102,7 @@ function renderBoards(v){
  <div class="card"><div class="board-saved">${boardItems.length?boardItems.map((b,i)=>`<button onclick="loadBoard(${i})"><strong>${esc(b.name||'Uten navn')}</strong><span class="mini">${esc(b.date||'')}</span></button>`).join(''):'<span class="mini">Her vises banene du lagrer.</span>'}</div></div>`;
  drawBoard();
  const svg=document.getElementById('boardSvg');
- svg.addEventListener('pointerdown',boardPointerDown);
+ svg.addEventListener('pointerdown',boardPointerDown);\n svg.addEventListener('dblclick',editBoardTextAtPointer);
  svg.addEventListener('pointermove',boardPointerMove);
  svg.addEventListener('pointerup',boardPointerUp);
  svg.addEventListener('pointercancel',boardPointerUp);
@@ -114,7 +114,7 @@ function boardPointerDown(e){
  if(e.pointerType==='touch'&&boardTool==='pen'){} 
  const p=boardPoint(e),idx=Number(e.target.dataset.index);
  if(boardTool==='select'){
-  if(Number.isInteger(idx)&&idx>=0&&idx<boardCurrent.length){boardSelected=idx;boardDrag={start:p,original:JSON.parse(JSON.stringify(boardCurrent[idx]))};}
+  if(Number.isInteger(idx)&&idx>=0&&idx<boardCurrent.length){boardSelected=idx;boardDrag={start:p,original:JSON.parse(JSON.stringify(boardCurrent[idx]))};e.currentTarget.setPointerCapture(e.pointerId);}
   else boardSelected=-1;drawBoard();return;
  }
  if(boardTool==='eraser'){if(Number.isInteger(idx)&&idx>=0&&idx<boardCurrent.length){boardClone();boardCurrent.splice(idx,1);boardSelected=-1;drawBoard();}return;}
@@ -148,7 +148,7 @@ function drawBoard(){
  svg.innerHTML='<defs><marker id="boardArrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#167c78"/></marker></defs>'+boardCurrent.map(svgShape).join('')+(boardDraft?svgShape(boardDraft,boardCurrent.length):'');
  const s=document.getElementById('boardSelection');if(s)s.textContent=boardSelected>=0?'Objekt valgt. Du kan flytte det, eller trykke på tekst for å redigere.':'Tegneflaten er klar.';
 }
-function addBoardText(){const text=prompt('Skriv teksten som skal stå på banen:');if(!text)return;boardClone();boardCurrent.push({type:'text',text:text.slice(0,100),x:100,y:100,color:boardColor,fontSize:28});boardSelected=boardCurrent.length-1;drawBoard();}
+function editBoardTextAtPointer(e){const idx=Number(e.target.dataset.index);if(Number.isInteger(idx)&&boardCurrent[idx]?.type==='text'){boardSelected=idx;editSelectedBoardText();}}\nfunction editSelectedBoardText(){const o=boardCurrent[boardSelected];if(!o||o.type!=='text'){alert('Velg en tekst først.');return;}const t=prompt('Rediger teksten:',o.text);if(t===null)return;boardClone();o.text=t.slice(0,100);drawBoard();}\nfunction deleteSelectedBoardItem(){if(boardSelected<0||!boardCurrent[boardSelected]){alert('Velg et objekt først.');return;}boardClone();boardCurrent.splice(boardSelected,1);boardSelected=-1;drawBoard();}\nfunction addBoardText(){const text=prompt('Skriv teksten som skal stå på banen:');if(!text)return;boardClone();boardCurrent.push({type:'text',text:text.slice(0,100),x:100,y:100,color:boardColor,fontSize:28});boardSelected=boardCurrent.length-1;drawBoard();}
 function clearBoard(){if(!boardCurrent.length)return;if(confirm('Tømme hele tegningen?')){boardClone();boardCurrent=[];boardSelected=-1;drawBoard();}}
 function undoBoard(){if(!boardUndo.length)return;boardCurrent=JSON.parse(boardUndo.pop());boardSelected=-1;drawBoard();}
 function saveBoard(){const name=(document.getElementById('boardName')?.value||'').trim()||'Bane '+(boardItems.length+1);if(!boardCurrent.length){alert('Tegningen er tom.');return;}const id=Date.now();boardItems.push({id,name,date:new Date().toLocaleDateString('no-NO'),items:JSON.parse(JSON.stringify(boardCurrent))});save();alert('Banen er lagret.');renderBoards(document.getElementById('view'));}
@@ -163,8 +163,8 @@ if(tab==='history'){v.innerHTML='<div class="section-head"><h2>Treningshistorikk
 }
 function historyResults(query){const q=String(query||'').trim().toLocaleLowerCase('no');const found=sessions.filter(s=>[s.date,s.area,s.focus,s.result,s.next].some(v=>String(v||'').toLocaleLowerCase('no').includes(q)));return found.length?found.map(sessionCard).join(''):'<div class="card empty">'+(q?'Fant ingen økter som passer søket.':'Ingen økter registrert ennå.')+'</div>'}
 function filterHistory(query){const list=$('#history-list');if(list)list.innerHTML=historyResults(query)}
-function exportBackup(){const data={app:'Eirs treningslogg',version:1,exportedAt:new Date().toISOString(),sessions,notes,skills};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='eirs-treningslogg-sikkerhetskopi-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
-function importBackup(input){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.sessions)||!Array.isArray(data.notes)||!data.skills||typeof data.skills!=='object'||Array.isArray(data.skills))throw new Error('Ugyldig sikkerhetskopi');if(!confirm('Importere sikkerhetskopien? Dette erstatter øktene, notatene og ferdighetene som ligger i appen nå. Ta gjerne en sikkerhetskopi først.'))return;sessions=data.sessions;notes=data.notes;skills=data.skills;save();render();alert('Sikkerhetskopien er importert.')}catch(e){alert('Kunne ikke importere filen. Kontroller at det er en sikkerhetskopi fra Eirs treningslogg.')}finally{input.value=''}};reader.readAsText(file)}
+function exportBackup(){const data={app:'Eirs treningslogg',version:2,exportedAt:new Date().toISOString(),sessions,notes,skills,boards:boardItems};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='eirs-treningslogg-sikkerhetskopi-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+function importBackup(input){const file=input.files&&input.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.sessions)||!Array.isArray(data.notes)||!data.skills||typeof data.skills!=='object'||Array.isArray(data.skills))throw new Error('Ugyldig sikkerhetskopi');if(!confirm('Importere sikkerhetskopien? Dette erstatter øktene, notatene og ferdighetene som ligger i appen nå. Ta gjerne en sikkerhetskopi først.'))return;sessions=data.sessions;notes=data.notes;skills=data.skills;boardItems=Array.isArray(data.boards)?data.boards:boardItems;save();render();alert('Sikkerhetskopien er importert.')}catch(e){alert('Kunne ikke importere filen. Kontroller at det er en sikkerhetskopi fra Eirs treningslogg.')}finally{input.value=''}};reader.readAsText(file)}
 function formHtml(){let s=editingSession===null?{}:sessions.find(x=>x.id===editingSession)||{};return `<div class="section-head"><h2>${editingSession===null?'Ny treningsøkt':'Rediger økt'}</h2><span class="sub">Kort og enkelt</span></div><div class="card"><div class="field"><label>Dato</label><input type="date" id="sdate" value="${esc(s.date||new Date().toISOString().slice(0,10))}"></div><div class="field"><label>Treningsområde</label><select id="sarea">${areas.map(([a])=>`<option ${s.area===a?'selected':''}>${a}</option>`).join('')}</select></div><div class="field"><label>Hva jobbet vi med?</label><input id="sfocus" value="${esc(s.focus)}" placeholder="F.eks. fri ved fot, søk, start…"></div><div class="field"><label>Hvordan gikk det?</label><textarea id="sresult" placeholder="Hva fungerte bra? Hva la du merke til?">${esc(s.result)}</textarea></div><div class="field"><label>Husk til neste gang</label><textarea id="snext" style="min-height:65px" placeholder="En liten ting å ta med videre …">${esc(s.next)}</textarea></div><div class="row"><button class="btn" onclick="saveSession()">Lagre økt</button>${editingSession!==null?'<button class="btn light" onclick="go(\'history\')">Avbryt</button>':''}</div></div>`}
 function newSession(a){editingSession=null;go('log');$('#sarea').value=a}
 function saveSession(){let obj={id:editingSession??Date.now(),date:$('#sdate').value,area:$('#sarea').value,focus:$('#sfocus').value,result:$('#sresult').value,next:$('#snext').value};if(editingSession===null)sessions.unshift(obj);else{let i=sessions.findIndex(x=>x.id===editingSession);if(i>=0)sessions[i]=obj}save();editingSession=null;go('history')}
