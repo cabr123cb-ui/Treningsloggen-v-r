@@ -48,6 +48,7 @@ input:focus,textarea:focus,select:focus{border-color:#ff8a75;box-shadow:0 0 0 3p
 .board-saved{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .board-saved button{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 11px;color:var(--ink)}
 .board-saved button strong{display:block;font-size:12px}
+.saved-board-item{display:flex;align-items:center;gap:6px}.saved-board-item>button:first-child{flex:1;min-width:0;text-align:left}
 .board-actionrow{display:flex;gap:7px;flex-wrap:wrap}
 .board-actionrow .btn{flex:1;min-width:100px}
 .rally-library{margin-top:12px;border:1px solid var(--line);border-radius:13px;padding:10px;background:#f8fcfa}
@@ -115,7 +116,7 @@ function renderBoards(v){
  <div class="board-hint" id="boardSelection">Ingen objekt valgt.</div>
  </div>
  <div class="section-head"><h2>Lagrede baner</h2><span class="sub">${boardItems.length} baner</span></div>
- <div class="card"><div class="board-saved">${boardItems.length?boardItems.map((b,i)=>`<button onclick="loadBoard(${i})"><strong>${esc(b.name||'Uten navn')}</strong><span class="mini">${esc(b.date||'')}</span></button>`).join(''):'<span class="mini">Her vises banene du lagrer.</span>'}</div></div>`;
+ <div class="card"><div class="board-saved">${boardItems.length?boardItems.map((b,i)=>`<div class="saved-board-item"><button onclick="loadBoard(${i})"><strong>${esc(b.name||'Uten navn')}</strong><span class="mini">${esc(b.date||'')}</span></button><button class="btn danger" style="flex:0 0 auto;padding:7px 10px" onclick="deleteBoard(${b.id})" aria-label="Slett ${esc(b.name||'banen')}">Slett</button></div>`).join(''):'<span class="mini">Her vises banene du lagrer.</span>'}</div></div>`;
  drawBoard();
  filterRallySigns();
  const svg=document.getElementById('boardSvg');
@@ -183,6 +184,7 @@ function clearBoard(){if(!boardCurrent.length)return;if(confirm('Tømme hele teg
 function undoBoard(){if(!boardUndo.length)return;boardCurrent=JSON.parse(boardUndo.pop());boardSelected=-1;drawBoard();}
 function saveBoard(){const name=(document.getElementById('boardName')?.value||'').trim()||'Bane '+(boardItems.length+1);if(!boardCurrent.length){alert('Tegningen er tom.');return;}const id=Date.now();boardItems.push({id,name,date:new Date().toLocaleDateString('no-NO'),items:JSON.parse(JSON.stringify(boardCurrent))});save();alert('Banen er lagret.');renderBoards(document.getElementById('view'));}
 function loadBoard(i){const b=boardItems[i];if(!b)return;boardCurrent=JSON.parse(JSON.stringify(b.items||[]));boardUndo=[];boardSelected=-1;renderBoards(document.getElementById('view'));document.getElementById('boardName').value=b.name||'';}
+function deleteBoard(id){const b=boardItems.find(x=>x.id===id);if(!b)return;if(!confirm('Slette banen «'+(b.name||'Uten navn')+'»?'))return;boardItems=boardItems.filter(x=>x.id!==id);save();renderBoards(document.getElementById('view'));}
 function exportBoard(){const svg=document.getElementById('boardSvg');if(!svg)return;const copy=svg.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');const blob=new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=((document.getElementById('boardName')?.value||'eir-bane').trim().replace(/[^a-z0-9æøå-]+/gi,'-'))+'.svg';a.click();URL.revokeObjectURL(url);}
 
 function render(){const v=$('#view');
