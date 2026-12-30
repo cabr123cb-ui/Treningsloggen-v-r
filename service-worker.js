@@ -1,4 +1,4 @@
-const CACHE = 'treningslogg-v26';
+const CACHE = 'treningslogg-v27';
 const BASE = '/Treningsloggen-v-r/';
 const ASSETS = [
   BASE,
